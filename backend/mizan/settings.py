@@ -83,6 +83,11 @@ DATABASES = {
     )
 }
 
+# Pooled Postgres (for example the Neon pooler) breaks server-side prepared
+# statements. Turn them off so a pooled connection string works.
+if DATABASES["default"]["ENGINE"].endswith("postgresql"):
+    DATABASES["default"].setdefault("OPTIONS", {}).setdefault("prepare_threshold", None)
+
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
