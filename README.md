@@ -39,30 +39,28 @@ cd .. && npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
 
-## Deploy to a public URL (fully free)
+## Deploy to a public URL (free, no card, nothing to paste)
 
-This path needs no credit card and no paid plan. It uses three free services:
-Render (runs the app), Neon (keeps the database) and Groq (makes the plans).
+1. Sign in at <https://render.com> with GitHub. Allow access to the `Mizan`
+   repo.
+2. Click **New → Blueprint**, pick the repo `Mizan` and the branch with
+   `render.yaml`.
+3. Click **Deploy Blueprint**, then **Apply**. Nothing must be filled in.
+4. Wait for the build. Open `https://YOUR-URL/api/health/`. It must show `ok`.
 
-1. **Database:** sign up at <https://neon.com> with GitHub. Create a project.
-   Copy the connection string. It looks like
-   `postgresql://user:pass@host/db?sslmode=require`.
-2. **AI key:** sign up at <https://console.groq.com>. Open **API Keys** and
-   create a key. The free plan allows 1,000 requests a day.
-3. **App:** sign in at <https://render.com> with GitHub. Click
-   **New → Blueprint**, pick the `Mizan` repo and the branch with `render.yaml`.
-4. Fill the three empty values: `DATABASE_URL` (from step 1), `AI_API_KEY`
-   (from step 2) and `FRONTEND_URL` (your service URL, e.g.
-   `https://mizan-xxxx.onrender.com`). Click **Deploy Blueprint**.
-5. Wait for the build. Then open `https://YOUR-URL/api/health/`. It must show
-   `ok`.
+To turn on plan generation, add a free Groq key: sign up at
+<https://console.groq.com>, create a key, then open the Render service →
+**Environment** → add `AI_API_KEY` → **Save**. `AI_BASE_URL` and `AI_MODEL` are
+already set to Groq values. Never commit the key.
 
 Free-plan limits:
-- The Render web service sleeps after 15 minutes without visitors. The next
-  visit takes about a minute.
-- The Neon free database holds 1 GB and does not expire.
+- The web service sleeps after 15 minutes without visitors. The next visit takes
+  about a minute.
+- The free Render database expires 30 days after creation. Then make a free
+  Neon database (<https://neon.com>) and set `DATABASE_URL` to its connection
+  string, which fixes the limit for good.
 - The Groq free plan allows 1,000 requests a day. One week plan uses one
-  request, so this is enough for personal use.
+  request.
 - Email still uses the console backend, so verification and reset links appear
   in the Render log only. Set the `EMAIL_*` values to send real mail.
 

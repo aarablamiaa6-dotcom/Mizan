@@ -25,16 +25,18 @@ services:
         value: "https://*.onrender.com"
       - key: DJANGO_SECURE_COOKIES
         value: "true"
-      # Free Neon Postgres. Paste the connection string, ending in ?sslmode=require.
       - key: DATABASE_URL
-        sync: false
-      # The service URL, e.g. https://mizan-xxxx.onrender.com
-      - key: FRONTEND_URL
-        sync: false
-      # Free Groq key: https://console.groq.com
-      - key: AI_API_KEY
-        sync: false
+        fromDatabase:
+          name: mizan-db
+          property: connectionString
+      # Add AI_API_KEY in the dashboard later to turn on plan generation.
       - key: AI_BASE_URL
         value: "https://api.groq.com/openai/v1"
       - key: AI_MODEL
         value: "openai/gpt-oss-120b"
+
+databases:
+  - name: mizan-db
+    plan: free
+    databaseName: mizan
+    user: mizan

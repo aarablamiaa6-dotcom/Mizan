@@ -163,8 +163,12 @@ PLAN_CALORIE_TOLERANCE = float(os.environ.get("PLAN_CALORIE_TOLERANCE", "0.2"))
 MIN_DAILY_CALORIES = 1200
 MAX_DAILY_CALORIES = 5000
 
-# Password reset / email verification links.
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+# Password reset / email verification links. Render sets RENDER_EXTERNAL_URL.
+FRONTEND_URL = (
+    os.environ.get("FRONTEND_URL")
+    or os.environ.get("RENDER_EXTERNAL_URL")
+    or "http://localhost:3000"
+)
 EMAIL_BACKEND = os.environ.get(
     "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
 )
