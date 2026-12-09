@@ -29,7 +29,8 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "*")
 
 CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
-    "https://*.agent37.app,https://*.freebuff.app,https://*.freebuff.site,https://*.style.dev",
+    "https://*.agent37.app,https://*.freebuff.app,https://*.freebuff.site,"
+    "https://*.style.dev,https://*.pythonanywhere.com",
 )
 if DEBUG:
     CSRF_TRUSTED_ORIGINS += ["http://localhost:3000", "http://127.0.0.1:3000"]

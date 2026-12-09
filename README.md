@@ -39,7 +39,48 @@ cd .. && npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
 
-## Deploy to a public URL (free, no card, nothing to paste)
+## Deploy to PythonAnywhere (free, no card)
+
+The built screens (`frontend/dist`) are committed, so the server needs no
+Node.js. Groq's API address is on PythonAnywhere's allowlist, so AI plans work
+there.
+
+1. Make a free **Beginner** account at <https://www.pythonanywhere.com>. No card.
+2. Open **Consoles → Bash** and run:
+
+   ```bash
+   git clone https://github.com/aarablamiaa6-dotcom/Mizan.git
+   cd Mizan
+   mkvirtualenv --python=/usr/bin/python3.12 mizan
+   pip install -r backend/requirements.txt
+   python backend/manage.py migrate --noinput
+   python backend/manage.py collectstatic --noinput
+   ```
+
+   If `3.12` is not found, run `ls /usr/bin/python3.*` and use the highest one.
+3. Open **Web → Add a new web app → Manual configuration → Python 3.x**.
+4. In the same **Web** tab:
+   - **Source code**: `/home/USERNAME/Mizan`
+   - **Virtualenv**: `/home/USERNAME/.virtualenvs/mizan`
+   - **WSGI configuration file**: open it, delete everything, paste all of
+     `deploy/pythonanywhere_wsgi.py`, save.
+5. Click **Reload**. Open `https://USERNAME.pythonanywhere.com/api/health/`. It
+   must show `ok`.
+
+To turn on plan generation, get a free key at <https://console.groq.com>, then
+in the Bash console run `nano ~/.mizan_ai_key`, paste the key, save, and click
+**Reload**. The key stays on the server and is never committed.
+
+Free-plan limits:
+- Click **Run until 3 months from today** in the Web tab when the app stops.
+- 512 MiB of disk and 100 CPU-seconds a day. Enough for this app, not for heavy
+  traffic.
+- The database is the SQLite file `backend/db.sqlite3`. Back it up by
+  downloading it from the **Files** tab.
+- Email still uses the console backend, so verification links appear only in
+  the error log (`/var/log/USERNAME.pythonanywhere.com.error.log`).
+
+## Or deploy to Render (free, no card)
 
 1. Sign in at <https://render.com> with GitHub. Allow access to the `Mizan`
    repo.
@@ -64,7 +105,8 @@ Free-plan limits:
 - Email still uses the console backend, so verification and reset links appear
   in the Render log only. Set the `EMAIL_*` values to send real mail.
 
-On another host, run these commands:
+On another host, run these commands (add `npm --prefix frontend run build` if the
+host has Node.js):
 
 ```bash
 npm --prefix frontend ci && npm --prefix frontend run build
