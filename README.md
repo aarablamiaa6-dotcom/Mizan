@@ -39,6 +39,38 @@ cd .. && npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
 
+## Deploy to a public URL
+
+The app is Django, so it needs a Python host. `render.yaml` is a Render
+blueprint that builds the frontend, installs the backend, runs migrations and
+starts gunicorn, with a PostgreSQL database attached.
+
+1. Sign in at <https://render.com> with your GitHub account.
+2. Choose **New → Blueprint**, pick the `Mizan` repository and the branch that
+   has `render.yaml`.
+3. When Render asks for the values marked `sync: false`, set `FRONTEND_URL` to
+   your new URL, e.g. `https://mizan.onrender.com`. Leave the `AI_*` values
+   empty if you do not have a provider yet.
+4. Click **Apply**. Render builds and starts the service.
+
+Notes:
+- The free web plan sleeps after 15 minutes without traffic, so the first visit
+  is slow.
+- A free Render database has a 30-day limit. Use a paid database plan to keep
+  accounts and plans longer.
+- For email you must set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
+  and the `EMAIL_HOST*` values. The default console backend prints the links in
+  the server log only.
+- On another host, run these commands:
+
+```bash
+npm --prefix frontend ci && npm --prefix frontend run build
+pip install -r backend/requirements.txt
+python backend/manage.py collectstatic --noinput
+python backend/manage.py migrate
+cd backend && gunicorn mizan.wsgi:application --bind 0.0.0.0:$PORT
+```
+
 ## AI provider configuration (owner supplies)
 
 Plan generation stays disabled until these server-side values are set. No key,
