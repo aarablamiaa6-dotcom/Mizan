@@ -39,29 +39,34 @@ cd .. && npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
 
-## Deploy to a public URL
+## Deploy to a public URL (fully free)
 
-The app is Django, so it needs a Python host. `render.yaml` is a Render
-blueprint that builds the frontend, installs the backend, runs migrations and
-starts gunicorn, with a PostgreSQL database attached.
+This path needs no credit card and no paid plan. It uses three free services:
+Render (runs the app), Neon (keeps the database) and Groq (makes the plans).
 
-1. Sign in at <https://render.com> with your GitHub account.
-2. Choose **New → Blueprint**, pick the `Mizan` repository and the branch that
-   has `render.yaml`.
-3. When Render asks for the values marked `sync: false`, set `FRONTEND_URL` to
-   your new URL, e.g. `https://mizan.onrender.com`. Leave the `AI_*` values
-   empty if you do not have a provider yet.
-4. Click **Apply**. Render builds and starts the service.
+1. **Database:** sign up at <https://neon.com> with GitHub. Create a project.
+   Copy the connection string. It looks like
+   `postgresql://user:pass@host/db?sslmode=require`.
+2. **AI key:** sign up at <https://console.groq.com>. Open **API Keys** and
+   create a key. The free plan allows 1,000 requests a day.
+3. **App:** sign in at <https://render.com> with GitHub. Click
+   **New → Blueprint**, pick the `Mizan` repo and the branch with `render.yaml`.
+4. Fill the three empty values: `DATABASE_URL` (from step 1), `AI_API_KEY`
+   (from step 2) and `FRONTEND_URL` (your service URL, e.g.
+   `https://mizan-xxxx.onrender.com`). Click **Deploy Blueprint**.
+5. Wait for the build. Then open `https://YOUR-URL/api/health/`. It must show
+   `ok`.
 
-Notes:
-- The free web plan sleeps after 15 minutes without traffic, so the first visit
-  is slow.
-- A free Render database has a 30-day limit. Use a paid database plan to keep
-  accounts and plans longer.
-- For email you must set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
-  and the `EMAIL_HOST*` values. The default console backend prints the links in
-  the server log only.
-- On another host, run these commands:
+Free-plan limits:
+- The Render web service sleeps after 15 minutes without visitors. The next
+  visit takes about a minute.
+- The Neon free database holds 1 GB and does not expire.
+- The Groq free plan allows 1,000 requests a day. One week plan uses one
+  request, so this is enough for personal use.
+- Email still uses the console backend, so verification and reset links appear
+  in the Render log only. Set the `EMAIL_*` values to send real mail.
+
+On another host, run these commands:
 
 ```bash
 npm --prefix frontend ci && npm --prefix frontend run build
